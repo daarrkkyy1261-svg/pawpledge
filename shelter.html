@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For shelters — PawPledge</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .drop{border:1.5px dashed var(--line);border-radius:var(--radius);background:#fff;padding:26px;text-align:center}
+  .drop input{display:none}
+  #prev{width:100%;border-radius:var(--radius);border:1px solid var(--line);display:none}
+  .score{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .score .v{font-family:var(--serif);font-size:2.6rem;line-height:1}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="mark"></span>PawPledge</a>
+    <nav class="main">
+      <a href="pets.html">Fund a pet</a>
+      <a href="coach.html">Photo coach</a>
+      <a href="shelter.html" aria-current="page">For shelters</a>
+      <a href="ledger.html" class="hide-sm">Ledger</a>
+      <a href="methods.html" class="hide-sm">Methods</a>
+      <a class="btn sm rust" href="pets.html">Donate</a>
+    </nav>
+  </div>
+</header>
+
+<section class="wrap" style="padding:40px 0 8px">
+  <div class="kicker">For shelters and rescuers</div>
+  <h1 style="max-width:24em">Add an animal. Get a risk score, a priced care plan and a campaign page.</h1>
+  <p class="lede">Free, no account, and nothing leaves your browser. The model scores the animal from its profile and description, suggests what the days will cost, and writes the campaign page you can share with donors.</p>
+</section>
+
+<section class="wrap" style="padding:18px 0 20px">
+  <div class="grid g2" style="gap:26px;align-items:start">
+    <div class="panel">
+      <div class="kicker" style="margin-bottom:10px">The animal</div>
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept="image/*">
+        <div id="dropmsg"><p style="margin:0 0 8px"><b>Add a photo</b> (optional but it drives the coach)</p>
+          <button class="btn ghost sm" id="pick" type="button">Browse</button></div>
+        <img id="prev" alt="preview">
+      </div>
+      <div class="row" style="margin-top:14px">
+        <div class="field"><label for="name">Name</label><input id="name" value="Kopi"></div>
+        <div class="field"><label for="species">Species</label><select id="species"><option value="1">Dog</option><option value="2">Cat</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="breed">Breed</label><input id="breed" value="Mixed Breed"></div>
+        <div class="field"><label for="state">State</label><select id="state"></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="gender">Sex</label><select id="gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Unknown</option></select></div>
+        <div class="field"><label for="age">Age band</label><select id="age"></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="health">Health</label><select id="health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></div>
+        <div class="field"><label for="days">Days of kennel care to fund</label><select id="days"><option>14</option><option selected>21</option><option>30</option><option>45</option></select></div>
+      </div>
+      <div class="field"><label for="desc">Description donors will read</label>
+        <textarea id="desc" rows="4">Kopi was found near the market with a minor injury. Treated and vaccinated, now eating well. Needs a quiet home.</textarea></div>
+    </div>
+
+    <div>
+      <div class="panel" id="out" style="margin-bottom:18px"><p class="muted small" style="margin:0">Fill the form to see the scores.</p></div>
+      <div class="panel tint">
+        <div class="kicker">What happens next</div>
+        <p class="small" style="margin:.5em 0 0">The campaign page below is generated from these inputs, and the care plan prices each unit at the shelter's own rate. When a donor funds a unit, the ledger records the gross amount, the processor fee and the net that reaches you, so the books reconcile to the ringgit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding:0 0 60px">
+  <div id="campaign"></div>
+</section>
+
+<footer class="site">
+  <div class="wrap cols">
+    <div><div class="brand" style="margin-bottom:8px"><span class="mark"></span>PawPledge</div>
+      <p class="tiny">A working digital fundraising system for PetFinder.my, shelters and individual rescuers.</p></div>
+    <div><div class="kicker">Product</div><p class="tiny"><a class="link" href="pets.html">Fund a pet</a><br><a class="link" href="coach.html">Photo coach</a><br><a class="link" href="shelter.html">For shelters</a></p></div>
+    <div><div class="kicker">Trust</div><p class="tiny"><a class="link" href="ledger.html">Ledger</a><br><a class="link" href="methods.html">Methods &amp; limits</a></p></div>
+    <div><div class="kicker">Data</div><p class="tiny">Synthetic profiles. Photos from Wikimedia Commons under CC0 / CC BY / public domain.</p></div>
+  </div>
+</footer>
+
+<script type="module">
+import { boot, profileRisk, appealFromFeatures, state, RM } from './app.js';
+import { photoFeatures } from './app.js';
+
+await boot();
+const AGE = ['Quantile 0-12%','Quantile 12-25%','Quantile 25-38%','Quantile 38-50%','Quantile 50-62%','Quantile 62-75%','Quantile 75-88%','Quantile 88-100%'];
+const STATES = ['Selangor','Kuala Lumpur','Penang','Johor','Perak','Negeri Sembilan','Kedah','Pahang'];
+document.getElementById('state').innerHTML = STATES.map(s => `<option>${s}</option>`).join('');
+document.getElementById('age').innerHTML = AGE.map(a => `<option${a === 'Quantile 38-50%' ? ' selected' : ''}>${a}</option>`).join('');
+
+const el = id => document.getElementById(id);
+let photoData = null;
+
+el('pick').addEventListener('click', () => el('file').click());
+el('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const im = new Image();
+  im.onload = () => {
+    el('prev').src = im.src; el('prev').style.display = 'block'; el('dropmsg').style.display = 'none';
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const s0 = Math.min(im.width, im.height);
+    ctx.drawImage(im, (im.width - s0) / 2, (im.height - s0) / 2, s0, s0, 0, 0, 256, 256);
+    photoData = { features: photoFeatures(ctx.getImageData(0, 0, 256, 256).data), appeal: appealFromFeatures(photoFeatures(ctx.getImageData(0, 0, 256, 256).data)) };
+    render();
+  };
+  im.src = URL.createObjectURL(f);
+});
+
+function readForm() {
+  const species = Number(el('species').value);
+  return {
+    name: el('name').value || 'Unnamed',
+    species: species === 1 ? 'Dog' : 'Cat',
+    breed: el('breed').value, state: el('state').value,
+    days: Number(el('days').value),
+    profile: {
+      Type: String(species), Breed1: el('breed').value, Breed2: null,
+      Gender: el('gender').value, Color1: '1', Color2: null, Color3: null,
+      MaturitySize: '2', FurLength: '1', Vaccinated: '1', Dewormed: '1', Sterilized: '1',
+      Health: el('health').value, State: el('state').value, Quantity: 1, Fee: 0,
+      VideoAmt: 0, PhotoAmt: photoData ? 1 : 0,
+      Name: el('name').value, Description: el('desc').value, AGE_BIN: el('age').value,
+    },
+  };
+}
+
+function plan(pet) {
+  const p = [{ label: 'Kennel day', unit: 12, qty: pet.days }];
+  if (pet.profile.Health !== '1') p.push({ label: 'Vet visit', unit: 45, qty: 2 });
+  p.push(pet.species === 'Dog' ? { label: 'Vaccination round', unit: 65, qty: 1 } : { label: 'Food week', unit: 18, qty: 4 });
+  p.push({ label: 'Sterilisation', unit: 120, qty: 1 });
+  return p;
+}
+
+function render() {
+  const pet = readForm();
+  const pLong = profileRisk(pet);
+  const care = plan(pet);
+  const goal = care.reduce((a, c) => a + c.unit * c.qty, 0);
+  const appeal = photoData ? photoData.appeal.appeal : null;
+  const band = pLong > 0.55 ? { t: 'High long-stay risk', c: 'red' } : pLong > 0.3 ? { t: 'Moderate long-stay risk', c: 'amber' } : { t: 'Likely to move quickly', c: 'green' };
+
+  el('out').innerHTML = `
+    <div class="score"><span class="v num">${Math.round(pLong * 100)}%</span><span class="muted small">chance still waiting at 100 days</span></div>
+    <div style="margin-bottom:12px"><span class="chip ${band.c}">${band.t}</span>
+      ${appeal === null ? '' : `<span class="chip">Photo signal ${appeal}/100</span>`}</div>
+    <table>
+      <tr><th>Care unit</th><th class="num">Unit</th><th class="num">Qty</th><th class="num">Cost</th></tr>
+      ${care.map(c => `<tr><td>${c.label}</td><td class="num">${RM(c.unit)}</td><td class="num">${c.qty}</td><td class="num">${RM(c.unit * c.qty)}</td></tr>`).join('')}
+      <tr><td colspan="3"><b>Campaign goal</b></td><td class="num"><b>${RM(goal)}</b></td></tr>
+    </table>
+    <p class="tiny muted" style="margin:.8em 0 0">Scored locally by the same model that ranks the public board. Health, age band, species, breed, state and description all move the number: change the description and watch it move.</p>`;
+
+  el('campaign').innerHTML = `
+    <div class="panel" style="display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start">
+      <div>${photoData ? `<img src="${el('prev').src}" alt="${pet.name}" style="width:100%;border-radius:12px;border:1px solid var(--line)">`
+        : `<div style="aspect-ratio:1;border-radius:12px;background:var(--paper-2);display:grid;place-items:center;color:var(--muted);font-size:.85rem">No photo yet</div>`}</div>
+      <div>
+        <div class="kicker">Generated campaign page</div>
+        <h2 style="margin:.2em 0 .3em">${pet.name} needs ${pet.days} days of care</h2>
+        <p class="small">${el('desc').value}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px">
+          <span class="chip">${pet.species} · ${pet.breed}</span>
+          <span class="chip">${pet.state}</span>
+          <span class="chip amber">${Math.round(pLong * 100)}% long-stay risk</span>
+          <span class="chip">Goal ${RM(goal)}</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn rust" href="pets.html">See it on the board</a>
+          <button class="btn ghost" id="copy">Copy campaign text</button>
+        </div>
+        <p class="tiny muted" style="margin-top:12px">This demo keeps listings in your browser. In production the campaign would be published to the shelter's page and appear on the board with the same scores.</p>
+      </div>
+    </div>`;
+  el('copy').addEventListener('click', () => {
+    const text = `${pet.name}, ${pet.species.toLowerCase()} · ${pet.state}\n${el('desc').value}\nGoal: ${RM(goal)} for ${pet.days} days of kennel care, food, vaccination and sterilisation.\nFund: PawPledge`;
+    navigator.clipboard?.writeText(text);
+    el('copy').textContent = 'Copied';
+    setTimeout(() => { el('copy').textContent = 'Copy campaign text'; }, 1600);
+  });
+}
+
+['name','species','breed','state','gender','age','health','days','desc'].forEach(id =>
+  el(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
