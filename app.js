@@ -253,7 +253,9 @@ export async function boot({ withPhoto = true } = {}) {
       fetch('trees_5.json').then(r => r.json()),
     ]).then(([meta, a, b, c, d, e]) => ({ ...meta, model: { ...meta.model, trees: a.concat(b, c, d, e) } })),
     withPhoto ? fetch('photo_model.json').then(r => r.json()) : Promise.resolve(null),
-    fetch('pets.json').then(r => r.json()),
+    Promise.all([fetch('pets.json').then(r => r.json()),
+                fetch('pets_cats.json').then(r => r.json()).catch(() => ({ pets: [] }))])
+      .then(([a, b]) => ({ pets: a.pets.concat(b.pets || []) })),
   ]);
   state.bundle = bundle;
   state.assets = initAssets(bundle);
