@@ -87,7 +87,7 @@ function seed() {
       id: 'd-' + (1000 + i), at: new Date(Date.now() - i * 3600e3 * 7).toISOString(),
       petId: p.id, petName: p.name, shelter: p.shelter, amount, fee,
       net: Math.round((amount - fee) * 100) / 100, kind: 'one-off',
-      deviceReuse: i, sameCampaign: Math.max(0, 7 - i), flag: false,
+      deviceReuse: i === 0 ? 6 : i, sameCampaign: i === 0 ? 6 : Math.max(0, 7 - i), flag: i === 0,
       donor: ['Aina', 'Wei Ming', 'Priya', 'Anonymous', 'Hafiz', 'Mei', 'Anonymous', 'Ravi'][i % 8],
       status: 'settled (sandbox)',
     };
@@ -103,7 +103,8 @@ function render() {
       <td class="small">${new Date(r.at).toLocaleDateString('en-MY', { day: '2-digit', month: 'short' })}</td>
       <td>${r.petName}</td><td class="small">${r.shelter}</td><td class="small">${r.donor}</td>
       <td class="num">${RM(r.amount)}</td><td class="num muted">−${RM(r.fee)}</td>
-      <td class="num"><b>${RM(r.net)}</b></td><td class="tiny muted mono">${r.id}</td></tr>`).join('')
+      <td class="num"><b>${RM(r.net)}</b></td><td class="tiny muted mono">${r.id}</td>
+      <td>${r.flag ? '<span class="chip red">Review</span>' : ''}</td></tr>`).join('')
       : `<tr><td colspan="9" class="muted small" style="padding:18px 10px">No donations yet. Fund a pet, or load sample activity.</td></tr>`);
 
   const gross = rows.reduce((a, r) => a + r.amount, 0);
