@@ -130,11 +130,15 @@
 </footer>
 
 <script type="module">
-const res = await fetch('pets.json');
-const credits = (await res.json()).photo_credits;
+const [a, b] = await Promise.all([
+  fetch('pets.json').then(r => r.json()),
+  fetch('pets_cats.json').then(r => r.json()).catch(() => ({ pets: [] })),
+]);
+const credits = (a.photo_credits || []).concat((b.pets || []).map(p => p.photo_credit).filter(Boolean));
+const esc = (v) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 document.getElementById('credits').innerHTML = '<table><tr><th>Photo</th><th>Licence</th><th>Author</th><th>Source</th></tr>' +
-  credits.map(c => `<tr><td class="tiny">${c.title.replace('File:', '')}</td><td class="tiny">${c.license}</td>
-    <td class="tiny">${c.artist || '—'}</td><td class="tiny"><a class="link" href="${c.page}" rel="noopener">Commons</a></td></tr>`).join('') + '</table>';
+  credits.map(c => `<tr><td class="tiny">${esc(c.title).replace('File:', '')}</td><td class="tiny">${esc(c.license)}</td>
+    <td class="tiny">${esc(c.artist) || '—'}</td><td class="tiny"><a class="link" href="${esc(c.page)}" rel="noopener">Commons</a></td></tr>`).join('') + '</table>';
 </script>
 </body>
 </html>
