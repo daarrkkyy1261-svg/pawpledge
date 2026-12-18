@@ -49,7 +49,7 @@ nav.main a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--rust)
   .brand .mark{width:22px;height:22px}
   nav.main{gap:10px}
   nav.main a{font-size:.82rem;white-space:nowrap}
-  nav.main a.btn{display:none}
+  nav.main a.btn{display:inline-flex;padding:6px 12px;font-size:.78rem}
   .hero{padding:34px 0 24px}
   .lede{font-size:1rem}
 }
