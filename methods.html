@@ -60,7 +60,7 @@
       <tr><td>Profile + text + CNN embedding</td><td class="num">0.777</td><td class="num">0.160</td></tr>
     </table>
     <p>The photo carries signal but much less than the profile, and adding the embedding to the profile model <b>made it worse</b> (0.787 to 0.777). That is why the photo model is a separate tool for comparing edits to the same photo, and why it is not used to rank animals against each other.</p>
-    <p>We audited the advice rather than asserting it: 400 listing photos, each edit rendered and re-scored. Brightening dark photos improved the score for 62.5% of them (mean +0.023), lifting flat colour improved 66%, and centre-crop zoom helped only 44%, so the coach no longer recommends cropping.</p>
+    <p>We audited the advice rather than asserting it: 400 listing photos, each edit rendered and re-scored. Brightening dark photos improved the score for 62.5% of the 56 it applied to (mean +0.023), lifting flat colour improved 66% of all 400, and centre-crop zoom helped only 44% of the 27 it applied to, so the coach no longer recommends cropping.</p>
 
     <h2>3. How the ranking turns predictions into a decision</h2>
     <p class="mono">impact = P(still waiting at 100 days) × (1 − funded share) × (1 + min(days, 45) / 90)</p>
