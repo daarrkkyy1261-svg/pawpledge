@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fund a pet — PawPledge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="mark"></span>PawPledge</a>
+    <nav class="main">
+      <a href="pets.html" aria-current="page">Fund a pet</a>
+      <a href="coach.html">Photo coach</a>
+      <a href="shelter.html">For shelters</a>
+      <a href="ledger.html" class="hide-sm">Ledger</a>
+      <a href="methods.html" class="hide-sm">Methods</a>
+      <a class="btn sm rust" href="#board">Donate</a>
+    </nav>
+  </div>
+</header>
+
+<section class="wrap" style="padding:40px 0 10px">
+  <div class="kicker">The board</div>
+  <h1 style="max-width:20em">Every pet here has a price for the days they still need.</h1>
+  <p class="lede">Ranked by where a ringgit changes the most: the chance this animal is still waiting in a hundred days, how much of their care is unfunded, and how long the plan runs. The card shows all three so you can disagree with the order.</p>
+</section>
+
+<section class="wrap" style="padding:14px 0 0">
+  <div class="panel tint" style="display:flex;gap:14px;flex-wrap:wrap;align-items:end">
+    <div style="min-width:160px">
+      <label for="f-species">Species</label>
+      <select id="f-species"><option value="">All</option><option>Dog</option><option>Cat</option></select>
+    </div>
+    <div style="min-width:180px">
+      <label for="f-state">State</label>
+      <select id="f-state"><option value="">All</option></select>
+    </div>
+    <div style="min-width:220px">
+      <label for="f-sort">Order</label>
+      <select id="f-sort">
+        <option value="impact">Where it matters most</option>
+        <option value="risk">Long-stay risk</option>
+        <option value="unmet">Most unfunded</option>
+        <option value="new">Newest first</option>
+      </select>
+    </div>
+    <div style="margin-left:auto" class="small muted"><span id="count">—</span></div>
+  </div>
+</section>
+
+<section class="wrap" style="padding:22px 0 10px" id="board">
+  <div class="grid g3" id="grid"></div>
+</section>
+
+<section class="wrap" style="padding:26px 0 40px">
+  <div class="panel">
+    <div class="kicker">How the ranking works</div>
+    <p class="small" style="margin:.5em 0 0">
+      <b>Impact = long-stay probability × share of care still unfunded × time pressure.</b>
+      The long-stay probability comes from a gradient-boosted model on 14,652 historical profiles (ROC AUC 0.795 for the long-stay class, calibrated per decile). Time pressure grows with the length of the plan, because a longer plan is more days a shelter has to pay for up front. Nothing here is a black box: hover any card to see the numbers behind its position.
+    </p>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap cols">
+    <div><div class="brand" style="margin-bottom:8px"><span class="mark"></span>PawPledge</div>
+      <p class="tiny">A working digital fundraising system for PetFinder.my, shelters and individual rescuers.</p></div>
+    <div><div class="kicker">Product</div><p class="tiny"><a class="link" href="pets.html">Fund a pet</a><br><a class="link" href="coach.html">Photo coach</a><br><a class="link" href="shelter.html">For shelters</a></p></div>
+    <div><div class="kicker">Trust</div><p class="tiny"><a class="link" href="ledger.html">Ledger</a><br><a class="link" href="methods.html">Methods &amp; limits</a></p></div>
+    <div><div class="kicker">Data</div><p class="tiny">Synthetic profiles. Photos from Wikimedia Commons under CC0 / CC BY / public domain.</p></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal"></div>
+<script type="module">
+import { boot, scoreAll, renderPets, state, RM } from './app.js';
+await boot();
+const grid = document.getElementById('grid');
+const selSpecies = document.getElementById('f-species');
+const selState = document.getElementById('f-state');
+const selSort = document.getElementById('f-sort');
+[...new Set(state.pets.map(p => p.state))].sort().forEach(s => selState.add(new Option(s, s)));
+
+function draw() {
+  let list = state.pets.slice();
+  if (selSpecies.value) list = list.filter(p => p.species === selSpecies.value);
+  if (selState.value) list = list.filter(p => p.state === selState.value);
+  const sc = id => state.scores.get(id) || {};
+  if (selSort.value === 'risk') list.sort((a,b) => (sc(b.id).pLong||0)-(sc(a.id).pLong||0));
+  else if (selSort.value === 'unmet') list.sort((a,b) => (sc(b.id).unmet||0)-(sc(a.id).unmet||0));
+  else if (selSort.value === 'new') list.reverse();
+  else list.sort((a,b) => (sc(b.id).impact||0)-(sc(a.id).impact||0));
+  document.getElementById('count').textContent = `${list.length} pets · ${RM(list.reduce((a,p)=>a+Math.max(0,p.goal-p.raised),0))} of care unfunded`;
+  renderPets(grid, list, { ranked: selSort.value === 'impact' });
+}
+[selSpecies, selState, selSort].forEach(el => el.addEventListener('change', draw));
+await scoreAll(draw);
+</script>
+</body>
+</html>
