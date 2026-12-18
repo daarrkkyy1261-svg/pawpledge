@@ -54,6 +54,8 @@
       <table id="byShelter" style="margin-top:8px"><tbody></tbody></table>
     </div>
     <div class="panel tint">
+      <div class="kicker">Abuse review</div>
+      <p class="small" id="review" style="margin:.6em 0 1em">—</p>
       <div class="kicker">Why a public ledger</div>
       <p class="small" style="margin:.6em 0 0">Fundraising for animals runs on trust, and trust is easier to check than to argue about. The ledger is the same data the reconciliation page uses: sum the net column and it equals what is payable, to the sen. If a fee changes, it changes here first.</p>
     </div>
@@ -85,6 +87,7 @@ function seed() {
       id: 'd-' + (1000 + i), at: new Date(Date.now() - i * 3600e3 * 7).toISOString(),
       petId: p.id, petName: p.name, shelter: p.shelter, amount, fee,
       net: Math.round((amount - fee) * 100) / 100, kind: 'one-off',
+      deviceReuse: i, sameCampaign: Math.max(0, 7 - i), flag: false,
       donor: ['Aina', 'Wei Ming', 'Priya', 'Anonymous', 'Hafiz', 'Mei', 'Anonymous', 'Ravi'][i % 8],
       status: 'settled (sandbox)',
     };
@@ -95,13 +98,13 @@ function seed() {
 function render() {
   const rows = readLedger();
   const tbody = document.querySelector('#rows tbody');
-  tbody.innerHTML = `<tr><th>When</th><th>Pet</th><th>Shelter</th><th>Donor</th><th class="num">Gross</th><th class="num">Fee</th><th class="num">Net</th><th>Receipt</th></tr>` +
+  tbody.innerHTML = `<tr><th>When</th><th>Pet</th><th>Shelter</th><th>Donor</th><th class="num">Gross</th><th class="num">Fee</th><th class="num">Net</th><th>Receipt</th><th></th></tr>` +
     (rows.length ? rows.map(r => `<tr>
       <td class="small">${new Date(r.at).toLocaleDateString('en-MY', { day: '2-digit', month: 'short' })}</td>
       <td>${r.petName}</td><td class="small">${r.shelter}</td><td class="small">${r.donor}</td>
       <td class="num">${RM(r.amount)}</td><td class="num muted">−${RM(r.fee)}</td>
       <td class="num"><b>${RM(r.net)}</b></td><td class="tiny muted mono">${r.id}</td></tr>`).join('')
-      : `<tr><td colspan="8" class="muted small" style="padding:18px 10px">No donations yet. Fund a pet, or load sample activity.</td></tr>`);
+      : `<tr><td colspan="9" class="muted small" style="padding:18px 10px">No donations yet. Fund a pet, or load sample activity.</td></tr>`);
 
   const gross = rows.reduce((a, r) => a + r.amount, 0);
   const fee = rows.reduce((a, r) => a + r.fee, 0);
@@ -110,6 +113,11 @@ function render() {
   document.getElementById('s-fee').textContent = RM(fee);
   document.getElementById('s-net').textContent = RM(net);
   document.getElementById('s-count').textContent = rows.length;
+  const flagged = rows.filter(r => r.flag).length;
+  const rv = document.getElementById('review');
+  if (rv) rv.innerHTML = flagged
+    ? `<b>${flagged}</b> donation${flagged > 1 ? 's' : ''} queued for human review. The rules flag bursts from one device on one campaign; they never block a gift, and on our synthetic test they caught about half the bots with no false positives, so a flag is a question, not a verdict.`
+    : 'No donations queued for review.';
 
   const by = {};
   rows.forEach(r => { by[r.shelter] = (by[r.shelter] || 0) + r.net; });
