@@ -174,7 +174,11 @@ function analyse() {
 
   result.innerHTML = `
     <div class="gauge"><span class="v num" id="scoreval">${best && best.to > base.appeal ? best.to : base.appeal}</span><span class="muted small">/ 100 photo signal</span></div>
-    <p class="small muted" style="margin:.4em 0 1.1em">${best && best.to > base.appeal ? `Showing the best measured edit applied (${best.label.toLowerCase()}).` : 'No edit we tested improved this photo; it is already in reasonable shape.'}</p>
+    <p class="small muted" style="margin:.4em 0 1.1em">${best && best.to > base.appeal
+      ? `Showing the best measured edit applied (${best.label.toLowerCase()}).`
+      : base.appeal >= 45
+        ? 'No edit we tested improved this photo; it is already in reasonable shape.'
+        : `None of the edits we test made the model score this photo higher. At ${base.appeal}/100 the model is reading something other than exposure, so the gain here is more likely to come from the subject, the framing or the background than from the edits below.`}</p>
     <div class="kicker" style="margin-bottom:4px">Measured on your photo</div>
     ${tests.length === 0 ? '<p class="small muted">Brightness and colour are already in the reference range.</p>' :
       tests.map(t => `<div class="tip"><div><b>${t.label}</b><div class="tiny muted">${t.why}</div></div>
