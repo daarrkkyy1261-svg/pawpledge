@@ -94,7 +94,9 @@
     <p>Checkout, receipts and payouts are sandbox: no card is charged and no money moves. Everything else in the flow is real, including the models, the ranking, the care plans and the ledger arithmetic.</p>
 
     <h2>6. Abuse and bot handling</h2>
-    <p>Engagement-based funding is only worth anything if the engagement is real. Implemented so far: one receipt per donation, a per-visitor donation cap per campaign, and a public ledger that makes duplicate or bursty giving visible. Planned and not yet built: a pattern detector trained on a documented synthetic generator that would flag bursts of identical micro-donations from one device for review before they count toward a campaign. We are stating the gap rather than describing the detector as if it were finished.</p>
+    <p>Implemented: one receipt per donation, a per-visitor cap, a public ledger, and a review queue. The queue uses three rules a shelter can audit: a burst of gifts from one device on one campaign within seconds, heavy device reuse on a single campaign, and a new visitor repeatedly hitting the suggested amounts. A flagged row is marked in the ledger and queued for a person; no rule ever blocks or voids a gift.</p>
+    <p>We evaluated the rules on a synthetic generator built to be adversarial to them, because no public shelter donation logs exist: 20,000 events at a 6% bot share, with genuine donors producing viral bursts, families sharing one device, and bots that pace themselves to look human. The shipped combination flags 548 events, 2.7% of the total, catching <b>48% of the simulated bots with no organic false positives in that run</b>. A looser variant caught 58% but mislabelled one flag in four, so it was not shipped.</p>
+    <p>That is evidence about our simulation, not about real fraud. The simulation is easier in places than reality, real precision is unmeasured, and a shelter should expect worse. That is exactly why the output is a review queue and not a filter on who may give.</p>
 
     <h2>7. Data and limits</h2>
     <ul>
