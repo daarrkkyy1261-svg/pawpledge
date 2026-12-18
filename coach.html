@@ -154,13 +154,13 @@ function analyse() {
     drawCentered(original, k, 1);
     const after = scoreNow();
     drawCentered(original, 1, 1);
-    tests.push({ label: `Brighten ${Math.round((k - 1) * 100)}%`, why: `average brightness is ${Math.round(f.luma_mean * 100)}%; photos that scored best sit near 45%`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, k, 1) });
+    tests.push({ label: 'Brighten', why: `average brightness is ${Math.round(f.luma_mean * 100)}%; the best-scoring photos sit near 45%, so we test a ${Math.round((k - 1) * 100)}% lift`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, k, 1) });
   }
   if (f.sat_mean < 0.34) {
     drawCentered(original, 1, 1.28);
     const after = scoreNow();
     drawCentered(original, 1, 1);
-    tests.push({ label: 'Lift colour 28%', why: `colourfulness is low (${f.sat_mean.toFixed(2)} mean saturation)`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, 1, 1.28) });
+    tests.push({ label: 'Lift colour', why: `colourfulness is low (${f.sat_mean.toFixed(2)} mean saturation), so we test a 28% saturation lift`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, 1, 1.28) });
   }
   if (f.centre_ring_contrast < 0.02) {
     drawCentered(original, 1.12, 1.1);
