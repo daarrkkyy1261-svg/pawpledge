@@ -228,6 +228,20 @@ const state = { bundle: null, assets: null, photoModel: null, pets: [], scores: 
 const RM = n => 'RM ' + (Math.round(n * 100) / 100).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // ---------- assets ----------
+const PETS_KEY = 'pawpledge.pets.v1';
+export function savedPets() {
+  try { return JSON.parse(localStorage.getItem(PETS_KEY) || '[]'); } catch { return []; }
+}
+export function addSavedPet(pet) {
+  const rows = savedPets().filter(p => p.id !== pet.id);
+  rows.unshift(pet);
+  localStorage.setItem(PETS_KEY, JSON.stringify(rows));
+  return rows;
+}
+export function removeSavedPet(id) {
+  localStorage.setItem(PETS_KEY, JSON.stringify(savedPets().filter(p => p.id !== id)));
+}
+
 export async function boot({ withPhoto = true } = {}) {
   const [bundle, photoModel, petsJson] = await Promise.all([
     Promise.all([
@@ -241,7 +255,7 @@ export async function boot({ withPhoto = true } = {}) {
   state.bundle = bundle;
   state.assets = initAssets(bundle);
   state.photoModel = photoModel;
-  state.pets = petsJson.pets;
+  state.pets = petsJson.pets.concat(savedPets().map(p => ({ ...p, mine: true })));
   state.ledger = readLedger();
   return state;
 }
@@ -356,6 +370,7 @@ export function petCard(pet, rank, opts = {}) {
       <div class="name"><h3>${pet.name}</h3><span class="meta">${pet.species} · ${pet.breed}</span></div>
       <div class="meta">${pet.shelter} · ${pet.state}</div>
       <div class="score-row">
+        ${pet.mine ? '<span class="chip dark">Your listing</span>' : ''}
         <span class="chip ${lab.cls}">${lab.text}</span>
         <span class="chip">${Math.round((s.pLong || 0) * 100)}% still waiting at 100 days</span>
       </div>
