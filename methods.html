@@ -69,7 +69,7 @@
     <p>Every model runs in the visitor's browser. There is no inference server, no API key, and no per-request cost: the site is static files, so hosting cost is bandwidth, and inference cost is zero at any traffic level.</p>
     <table>
       <tr><th>Item</th><th class="num">Per 1,000 first-time visitors</th><th>Notes</th></tr>
-      <tr><td>Model + page assets</td><td class="num">≈ 1.5 MB</td><td>0.41 MB of trees, 0.20 MB photo model, JS and CSS, a handful of images; repeat visits are cache hits at a few KB</td></tr>
+      <tr><td>Model + page assets</td><td class="num">≈ 1.05 MB</td><td>0.42 MB of trees, 0.19 MB photo model, 0.18 MB of demo listings, 0.15 MB of encoder metadata, and about 90 KB of HTML, CSS and JS; repeat visits are cache hits at a few KB</td></tr>
       <tr><td>Hosting (static, free tier)</td><td class="num">RM 0.00</td><td>1.5 GB per 1,000 visits against a 100 GB/month free allowance: roughly 66,000 new visitors a month before anything is charged</td></tr>
       <tr><td>Inference</td><td class="num">RM 0.00</td><td>Runs on the visitor's device: about 40 ms to score a profile, about 150 ms to score a photo</td></tr>
       <tr><td>Domain</td><td class="num">RM 1.00</td><td>RM 12 a year, so it is RM 1.00 per 1,000 visits at 1,000 visits a month and RM 0.10 at 10,000</td></tr>
