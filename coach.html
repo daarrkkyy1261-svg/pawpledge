@@ -95,6 +95,7 @@ const preview = document.getElementById('preview');
 const dropmsg = document.getElementById('dropmsg');
 const result = document.getElementById('result');
 let original = null;
+let applied = { b: 1, s: 1 };
 
 document.getElementById('pick').addEventListener('click', () => file.click());
 drop.addEventListener('click', e => { if (e.target === drop) file.click(); });
@@ -154,23 +155,23 @@ function analyse() {
     drawCentered(original, k, 1);
     const after = scoreNow();
     drawCentered(original, 1, 1);
-    tests.push({ label: 'Brighten', why: `average brightness is ${Math.round(f.luma_mean * 100)}%; the best-scoring photos sit near 45%, so we test a ${Math.round((k - 1) * 100)}% lift`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, k, 1) });
+    tests.push({ label: 'Brighten', b: k, s: 1, why: `average brightness is ${Math.round(f.luma_mean * 100)}%; the best-scoring photos sit near 45%, so we test a ${Math.round((k - 1) * 100)}% lift`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, k, 1) });
   }
   if (f.sat_mean < 0.34) {
     drawCentered(original, 1, 1.28);
     const after = scoreNow();
     drawCentered(original, 1, 1);
-    tests.push({ label: 'Lift colour', why: `colourfulness is low (${f.sat_mean.toFixed(2)} mean saturation), so we test a 28% saturation lift`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, 1, 1.28) });
+    tests.push({ label: 'Lift colour', b: 1, s: 1.28, why: `colourfulness is low (${f.sat_mean.toFixed(2)} mean saturation), so we test a 28% saturation lift`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, 1, 1.28) });
   }
   if (f.centre_ring_contrast < 0.02) {
     drawCentered(original, 1.12, 1.1);
     const after = scoreNow();
     drawCentered(original, 1, 1);
-    tests.push({ label: 'Brighten + colour together', why: 'the subject does not stand out from the background', from: base.appeal, to: after.appeal, apply: () => drawCentered(original, 1.12, 1.1) });
+    tests.push({ label: 'Brighten + colour together', b: 1.12, s: 1.1, why: 'the subject does not stand out from the background', from: base.appeal, to: after.appeal, apply: () => drawCentered(original, 1.12, 1.1) });
   }
   const worth = tests.filter(t => t.to > t.from);
   const best = tests.slice().sort((a, b) => b.to - a.to)[0];
-  if (best && best.to > base.appeal) best.apply();
+  if (best && best.to > base.appeal) { best.apply(); applied = { b: best.b, s: best.s }; } else { applied = { b: 1, s: 1 }; }
 
   result.innerHTML = `
     <div class="gauge"><span class="v num" id="scoreval">${best && best.to > base.appeal ? best.to : base.appeal}</span><span class="muted small">/ 100 photo signal</span></div>
@@ -188,9 +189,19 @@ function analyse() {
       <button class="btn sm" id="dl">Download</button>
     </div>`;
   document.getElementById('dl').addEventListener('click', () => {
+    // Export at the photo's own resolution (capped), not the 256px preview: a shelter needs a
+    // usable listing image, and the edit is just a canvas filter, so it re-renders exactly.
+    const s0 = Math.min(original.width, original.height);
+    const side = Math.min(s0, 1600);
+    const out = document.createElement('canvas');
+    out.width = side; out.height = side;
+    const octx = out.getContext('2d');
+    octx.filter = `brightness(${applied.b}) saturate(${applied.s})`;
+    octx.drawImage(original, (original.width - s0) / 2, (original.height - s0) / 2, s0, s0, 0, 0, side, side);
+    octx.filter = 'none';
     const a = document.createElement('a');
     a.download = 'pawpledge-photo.jpg';
-    a.href = cv.toDataURL('image/jpeg', 0.92);
+    a.href = out.toDataURL('image/jpeg', 0.92);
     a.click();
   });
 }
