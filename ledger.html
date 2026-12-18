@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger — PawPledge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="mark"></span>PawPledge</a>
+    <nav class="main">
+      <a href="pets.html">Fund a pet</a>
+      <a href="coach.html">Photo coach</a>
+      <a href="shelter.html">For shelters</a>
+      <a href="ledger.html" aria-current="page">Ledger</a>
+      <a href="methods.html" class="hide-sm">Methods</a>
+      <a class="btn sm rust" href="pets.html">Donate</a>
+    </nav>
+  </div>
+</header>
+
+<section class="wrap" style="padding:40px 0 8px">
+  <div class="kicker">Ledger</div>
+  <h1 style="max-width:22em">Every ringgit in, every fee out, and what actually reached the shelter.</h1>
+  <p class="lede">Donors fund named care units. The platform records the gross amount, the processor fee and the net that is payable to the shelter. Nothing is hidden behind a total.</p>
+</section>
+
+<section class="wrap" style="padding:18px 0 0">
+  <div class="grid g4" style="gap:14px">
+    <div class="panel stat"><span class="k" id="s-gross">—</span><span class="l">gross received</span></div>
+    <div class="panel stat"><span class="k" id="s-fee">—</span><span class="l">processor fees</span></div>
+    <div class="panel stat"><span class="k" id="s-net">—</span><span class="l">payable to shelters</span></div>
+    <div class="panel stat"><span class="k" id="s-count">—</span><span class="l">donations recorded</span></div>
+  </div>
+</section>
+
+<section class="wrap" style="padding:24px 0 0">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="kicker">Settlement ledger</div>
+      <div style="display:flex;gap:8px"><button class="btn ghost sm" id="seed">Load sample activity</button><button class="btn ghost sm" id="clear">Clear</button></div>
+    </div>
+    <div style="overflow-x:auto;margin-top:10px"><table id="rows"><tbody></tbody></table></div>
+    <p class="tiny muted" style="margin-top:12px">Sandbox: no card is charged and no money moves. Fee lines use a 1.9% + RM 1.00 model so the unit economics stay honest against published processor rates. In production each row would carry a processor reference and payouts would settle to the shelter's verified bank account monthly.</p>
+  </div>
+</section>
+
+<section class="wrap" style="padding:24px 0 60px">
+  <div class="grid g2" style="gap:18px">
+    <div class="panel">
+      <div class="kicker">Payable by shelter</div>
+      <table id="byShelter" style="margin-top:8px"><tbody></tbody></table>
+    </div>
+    <div class="panel tint">
+      <div class="kicker">Why a public ledger</div>
+      <p class="small" style="margin:.6em 0 0">Fundraising for animals runs on trust, and trust is easier to check than to argue about. The ledger is the same data the reconciliation page uses: sum the net column and it equals what is payable, to the sen. If a fee changes, it changes here first.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap cols">
+    <div><div class="brand" style="margin-bottom:8px"><span class="mark"></span>PawPledge</div>
+      <p class="tiny">A working digital fundraising system for PetFinder.my, shelters and individual rescuers.</p></div>
+    <div><div class="kicker">Product</div><p class="tiny"><a class="link" href="pets.html">Fund a pet</a><br><a class="link" href="coach.html">Photo coach</a><br><a class="link" href="shelter.html">For shelters</a></p></div>
+    <div><div class="kicker">Trust</div><p class="tiny"><a class="link" href="ledger.html">Ledger</a><br><a class="link" href="methods.html">Methods &amp; limits</a></p></div>
+    <div><div class="kicker">Data</div><p class="tiny">Synthetic profiles. Photos from Wikimedia Commons under CC0 / CC BY / public domain.</p></div>
+  </div>
+</footer>
+
+<script type="module">
+import { boot, state, readLedger, writeLedger, RM } from './app.js';
+await boot();
+const KEY = 'pawpledge.ledger.v1';
+
+function seed() {
+  if (readLedger().length) return;
+  const pets = state.pets.slice(0, 8);
+  const rows = pets.map((p, i) => {
+    const amount = [25, 50, 25, 100, 25, 10, 50, 25][i % 8];
+    const fee = Math.round((amount * 0.019 + 1) * 100) / 100;
+    return {
+      id: 'd-' + (1000 + i), at: new Date(Date.now() - i * 3600e3 * 7).toISOString(),
+      petId: p.id, petName: p.name, shelter: p.shelter, amount, fee,
+      net: Math.round((amount - fee) * 100) / 100, kind: 'one-off',
+      donor: ['Aina', 'Wei Ming', 'Priya', 'Anonymous', 'Hafiz', 'Mei', 'Anonymous', 'Ravi'][i % 8],
+      status: 'settled (sandbox)',
+    };
+  });
+  writeLedger(rows);
+}
+
+function render() {
+  const rows = readLedger();
+  const tbody = document.querySelector('#rows tbody');
+  tbody.innerHTML = `<tr><th>When</th><th>Pet</th><th>Shelter</th><th>Donor</th><th class="num">Gross</th><th class="num">Fee</th><th class="num">Net</th><th>Receipt</th></tr>` +
+    (rows.length ? rows.map(r => `<tr>
+      <td class="small">${new Date(r.at).toLocaleDateString('en-MY', { day: '2-digit', month: 'short' })}</td>
+      <td>${r.petName}</td><td class="small">${r.shelter}</td><td class="small">${r.donor}</td>
+      <td class="num">${RM(r.amount)}</td><td class="num muted">−${RM(r.fee)}</td>
+      <td class="num"><b>${RM(r.net)}</b></td><td class="tiny muted mono">${r.id}</td></tr>`).join('')
+      : `<tr><td colspan="8" class="muted small" style="padding:18px 10px">No donations yet. Fund a pet, or load sample activity.</td></tr>`);
+
+  const gross = rows.reduce((a, r) => a + r.amount, 0);
+  const fee = rows.reduce((a, r) => a + r.fee, 0);
+  const net = rows.reduce((a, r) => a + r.net, 0);
+  document.getElementById('s-gross').textContent = RM(gross);
+  document.getElementById('s-fee').textContent = RM(fee);
+  document.getElementById('s-net').textContent = RM(net);
+  document.getElementById('s-count').textContent = rows.length;
+
+  const by = {};
+  rows.forEach(r => { by[r.shelter] = (by[r.shelter] || 0) + r.net; });
+  const keys = Object.keys(by).sort((a, b) => by[b] - by[a]);
+  document.querySelector('#byShelter tbody').innerHTML =
+    (keys.length ? keys.map(k => `<tr><td>${k}</td><td class="num">${RM(by[k])}</td></tr>`).join('')
+      : '<tr><td class="muted small">—</td></tr>') +
+    `<tr><td><b>Total payable</b></td><td class="num"><b>${RM(net)}</b></td></tr>`;
+}
+
+document.getElementById('seed').addEventListener('click', () => { seed(); render(); });
+document.getElementById('clear').addEventListener('click', () => { writeLedger([]); render(); });
+document.addEventListener('pawpledge:donation', render);
+seed(); render();
+</script>
+</body>
+</html>
