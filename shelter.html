@@ -89,7 +89,7 @@
 </footer>
 
 <script type="module">
-import { boot, profileRisk, appealFromFeatures, state, RM } from './app.js';
+import { boot, profileRisk, appealFromFeatures, addSavedPet, state, RM } from './app.js';
 import { photoFeatures } from './app.js';
 
 await boot();
@@ -177,12 +177,34 @@ function render() {
           <span class="chip">Goal ${RM(goal)}</span>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn rust" href="pets.html">See it on the board</a>
+          <button class="btn rust" id="publish">Publish to the board</button>
+          <a class="btn ghost" href="pets.html">See the board</a>
           <button class="btn ghost" id="copy">Copy campaign text</button>
         </div>
         <p class="tiny muted" style="margin-top:12px">This demo keeps listings in your browser. In production the campaign would be published to the shelter's page and appear on the board with the same scores.</p>
       </div>
     </div>`;
+  el('publish').addEventListener('click', () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 224; canvas.height = 224;
+    const ctx2 = canvas.getContext('2d');
+    let photo = null;
+    if (photoData && el('prev').src) {
+      const im = el('prev');
+      const s0 = Math.min(im.naturalWidth || im.width, im.naturalHeight || im.height);
+      ctx2.drawImage(im, ((im.naturalWidth || im.width) - s0) / 2, ((im.naturalHeight || im.height) - s0) / 2, s0, s0, 0, 0, 224, 224);
+      photo = canvas.toDataURL('image/jpeg', 0.6);
+    }
+    addSavedPet({
+      id: 'mine-' + Date.now().toString(36),
+      name: pet.name, species: pet.species, breed: pet.breed, sex: el('gender').selectedOptions[0].text,
+      state: pet.state, description: el('desc').value, care_plan: care, goal, raised: 0,
+      photo: photo || '', profile: pet.profile, shelter: 'Your shelter',
+    });
+    el('publish').textContent = 'Published - open the board';
+    el('publish').addEventListener('click', () => { location.href = 'pets.html'; }, { once: true });
+  });
+
   el('copy').addEventListener('click', () => {
     const text = `${pet.name}, ${pet.species.toLowerCase()} · ${pet.state}\n${el('desc').value}\nGoal: ${RM(goal)} for ${pet.days} days of kennel care, food, vaccination and sterilisation.\nFund: PawPledge`;
     navigator.clipboard?.writeText(text);
