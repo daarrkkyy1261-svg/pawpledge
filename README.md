@@ -21,10 +21,10 @@ from a canvas render of the uploaded image.
 - `watch.html` - the narrated walkthrough
 - `app.js` - feature encoder, tree evaluator, photo features, application logic
 - `style.css` - design system
-- `model_meta.json`, `trees_a.json`, `trees_b.json` - the long-stay model plus TF-IDF assets
+- `model_meta.json` and `trees_1.json` … `trees_5.json` - the long-stay model's trees and the TF-IDF assets
 - `photo_model.json` - the photo model (250 trees)
 - `pets.json` + `pets_cats.json` - 24 synthetic demo listings (16 dogs, 8 cats) with openly licensed photos embedded
-- `pawpledge-analysis.ipynb` - the analysis notebook (also published on Kaggle)
+- `pawpledge-analysis.ipynb` - the analysis notebook that reproduces every number in the writeup
 
 ## Data
 
