@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo coach — PawPledge</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .drop{border:1.5px dashed var(--line);border-radius:var(--radius);background:#fff;padding:34px;text-align:center;transition:border-color .15s,background .15s}
+  .drop.over{border-color:var(--rust);background:#FDF7F4}
+  .drop input{display:none}
+  .canvas-wrap{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--paper-2)}
+  .canvas-wrap canvas{display:block;width:100%;height:auto}
+  .tip{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+  .tip:last-child{border-bottom:0}
+  .delta{font-variant-numeric:tabular-nums;font-weight:650;font-size:.92rem}
+  .delta.up{color:var(--ok)} .delta.down{color:var(--bad)} .delta.flat{color:var(--muted)}
+  .gauge{display:flex;align-items:baseline;gap:8px}
+  .gauge .v{font-family:var(--serif);font-size:3.1rem;line-height:1;letter-spacing:-.02em}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="mark"></span>PawPledge</a>
+    <nav class="main">
+      <a href="pets.html">Fund a pet</a>
+      <a href="coach.html" aria-current="page">Photo coach</a>
+      <a href="shelter.html">For shelters</a>
+      <a href="ledger.html" class="hide-sm">Ledger</a>
+      <a href="methods.html" class="hide-sm">Methods</a>
+      <a class="btn sm rust" href="pets.html">Donate</a>
+    </nav>
+  </div>
+</header>
+
+<section class="wrap" style="padding:40px 0 8px">
+  <div class="kicker">Photo coach</div>
+  <h1 style="max-width:22em">A better photo is the cheapest thing a shelter can do today.</h1>
+  <p class="lede">Drop in a listing photo. The model scores it, then tests the fixes on your actual image and re-scores each one. No advice you cannot see measured.</p>
+</section>
+
+<section class="wrap" style="padding:18px 0 60px">
+  <div class="grid g2" style="gap:26px;align-items:start">
+    <div>
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept="image/*">
+        <div id="dropmsg">
+          <p style="margin:0 0 10px"><b>Choose a photo</b> or drag one here</p>
+          <p class="tiny muted" style="margin:0 0 14px">It never leaves your browser. There is no upload endpoint.</p>
+          <button class="btn ghost sm" id="pick">Browse files</button>
+          <button class="btn ghost sm" id="sample">Try a sample</button>
+        </div>
+        <div class="canvas-wrap" id="preview" style="display:none"><canvas id="cv" width="256" height="256"></canvas></div>
+      </div>
+      <p class="tiny muted" style="margin-top:12px">Scoring runs locally: the same feature extractor that produced the training data, then a 250-tree model. First load fetches 240 KB of model weights.</p>
+    </div>
+
+    <div>
+      <div class="panel" id="result" style="min-height:280px">
+        <p class="muted small" style="margin:0">Score a photo to see what the model says and which edits it can measure.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel tint" style="margin-top:26px">
+    <div class="kicker">What this model is, and is not</div>
+    <p class="small" style="margin:.5em 0 0">
+      The score is a <b>photo signal</b>, not a verdict on the animal. It is trained on 14,652 historical PetFinder.my listings to separate photos of animals that were still waiting after a hundred days from photos of animals that found homes quickly, using only properties of the image (brightness, contrast, sharpness, colour, how much of the frame the subject fills, entropy). On held-out data it ranks photos with ROC AUC 0.57, which is weak: the profile, the description and the animal's age matter more than the picture. Use it to compare <i>edits to the same photo</i>, where it is measuring a real difference, not to compare two different animals. Brightening dark photos and lifting flat colour were the two edits that held up in our audit; cropping to zoom did not, and we do not recommend it.
+    </p>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap cols">
+    <div><div class="brand" style="margin-bottom:8px"><span class="mark"></span>PawPledge</div>
+      <p class="tiny">A working digital fundraising system for PetFinder.my, shelters and individual rescuers.</p></div>
+    <div><div class="kicker">Product</div><p class="tiny"><a class="link" href="pets.html">Fund a pet</a><br><a class="link" href="coach.html">Photo coach</a><br><a class="link" href="shelter.html">For shelters</a></p></div>
+    <div><div class="kicker">Trust</div><p class="tiny"><a class="link" href="ledger.html">Ledger</a><br><a class="link" href="methods.html">Methods &amp; limits</a></p></div>
+    <div><div class="kicker">Data</div><p class="tiny">Synthetic profiles. Photos from Wikimedia Commons under CC0 / CC BY / public domain.</p></div>
+  </div>
+</footer>
+
+<script type="module">
+import { boot, appealFromFeatures, state } from './app.js';
+import { photoFeatures } from './app.js';
+
+const s = await boot();
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const drop = document.getElementById('drop');
+const file = document.getElementById('file');
+const preview = document.getElementById('preview');
+const dropmsg = document.getElementById('dropmsg');
+const result = document.getElementById('result');
+let original = null;
+
+document.getElementById('pick').addEventListener('click', () => file.click());
+drop.addEventListener('click', e => { if (e.target === drop) file.click(); });
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) load(f); });
+file.addEventListener('change', e => { const f = e.target.files[0]; if (f) load(f); });
+document.getElementById('sample').addEventListener('click', async e => {
+  e.stopPropagation();
+  const pet = state.pets[Math.floor(Math.random() * state.pets.length)];
+  const im = new Image();
+  im.onload = () => { preview.style.display = 'block'; dropmsg.style.display = 'none'; setImage(im); };
+  im.src = pet.photo;
+});
+
+if (location.search.includes('sample')) {
+  const pet = state.pets[3];
+  const im = new Image();
+  im.onload = () => { preview.style.display = 'block'; dropmsg.style.display = 'none'; setImage(im); };
+  im.src = pet.photo;
+}
+
+function load(f) {
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = () => { preview.style.display = 'block'; dropmsg.style.display = 'none'; setImage(im); };
+  im.src = url;
+}
+
+function drawCentered(img, brightness = 1, saturation = 1) {
+  const s0 = Math.min(img.width, img.height);
+  ctx.clearRect(0, 0, 256, 256);
+  ctx.filter = `brightness(${brightness}) saturate(${saturation})`;
+  ctx.drawImage(img, (img.width - s0) / 2, (img.height - s0) / 2, s0, s0, 0, 0, 256, 256);
+  ctx.filter = 'none';
+}
+
+function setImage(img) {
+  original = img;
+  drawCentered(img, 1, 1);
+  analyse();
+}
+
+function scoreNow() {
+  const f = photoFeatures(ctx.getImageData(0, 0, 256, 256).data);
+  const a = appealFromFeatures(f);
+  return { f, ...a };
+}
+
+function analyse() {
+  const base = scoreNow();
+  const f = base.f;
+  // candidate edits, each rendered on the real image and re-scored
+  const tests = [];
+  if (f.luma_mean < 0.36) {
+    const k = Math.min(2.2, 0.45 / Math.max(f.luma_mean, 0.06));
+    drawCentered(original, k, 1);
+    const after = scoreNow();
+    drawCentered(original, 1, 1);
+    tests.push({ label: `Brighten ${Math.round((k - 1) * 100)}%`, why: `average brightness is ${Math.round(f.luma_mean * 100)}%; photos that scored best sit near 45%`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, k, 1) });
+  }
+  if (f.sat_mean < 0.34) {
+    drawCentered(original, 1, 1.28);
+    const after = scoreNow();
+    drawCentered(original, 1, 1);
+    tests.push({ label: 'Lift colour 28%', why: `colourfulness is low (${f.sat_mean.toFixed(2)} mean saturation)`, from: base.appeal, to: after.appeal, apply: () => drawCentered(original, 1, 1.28) });
+  }
+  if (f.centre_ring_contrast < 0.02) {
+    drawCentered(original, 1.12, 1.1);
+    const after = scoreNow();
+    drawCentered(original, 1, 1);
+    tests.push({ label: 'Brighten + colour together', why: 'the subject does not stand out from the background', from: base.appeal, to: after.appeal, apply: () => drawCentered(original, 1.12, 1.1) });
+  }
+  const worth = tests.filter(t => t.to > t.from);
+  const best = tests.slice().sort((a, b) => b.to - a.to)[0];
+  if (best && best.to > base.appeal) best.apply();
+
+  result.innerHTML = `
+    <div class="gauge"><span class="v num" id="scoreval">${best && best.to > base.appeal ? best.to : base.appeal}</span><span class="muted small">/ 100 photo signal</span></div>
+    <p class="small muted" style="margin:.4em 0 1.1em">${best && best.to > base.appeal ? `Showing the best measured edit applied (${best.label.toLowerCase()}).` : 'No edit we tested improved this photo; it is already in reasonable shape.'}</p>
+    <div class="kicker" style="margin-bottom:4px">Measured on your photo</div>
+    ${tests.length === 0 ? '<p class="small muted">Brightness and colour are already in the reference range.</p>' :
+      tests.map(t => `<div class="tip"><div><b>${t.label}</b><div class="tiny muted">${t.why}</div></div>
+        <div class="delta ${t.to > t.from ? 'up' : t.to < t.from ? 'down' : 'flat'}">${t.to > t.from ? '+' : ''}${t.to - t.from}</div></div>`).join('')}
+    <div class="tip" style="border-top:1px solid var(--line);border-bottom:0;margin-top:6px">
+      <div><b>Export the improved photo</b><div class="tiny muted">Download the version the model scores highest and use it on the listing.</div></div>
+      <button class="btn sm" id="dl">Download</button>
+    </div>`;
+  document.getElementById('dl').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = 'pawpledge-photo.jpg';
+    a.href = cv.toDataURL('image/jpeg', 0.92);
+    a.click();
+  });
+}
+</script>
+</body>
+</html>
