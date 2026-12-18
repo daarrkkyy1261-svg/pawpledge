@@ -93,12 +93,16 @@
     </ul>
     <p>Checkout, receipts and payouts are sandbox: no card is charged and no money moves. Everything else in the flow is real, including the models, the ranking, the care plans and the ledger arithmetic.</p>
 
-    <h2>6. Abuse and bot handling</h2>
+        <h2>6. What the ranking is actually worth</h2>
+    <p>A ranking is only worth something if following it beats not following it. Take the 14,652 held-out predictions from the five-fold run, sort them by the shipped score, and fund the top slice, as a shelter with a fixed budget would. Fund 5% of the population, 733 animals: <b>80.5% of them are genuinely long-stay, against a 27.2% base rate</b>, a lift of 2.96x. At 10% of the population the share is 73.3%, a lift of 2.7x; at the top 0.5% it is 89%.</p>
+    <p>In money terms: a budget that funds 733 animals by our ranking reaches <b>391 more genuinely at-risk animals</b> than the same budget spread evenly. That is the claim the product makes, written as a number instead of an adjective, and it is the number a shelter should hold us to.</p>
+
+    <h2>7. Abuse and bot handling</h2>
     <p>Implemented: one receipt per donation, a per-visitor cap, a public ledger, and a review queue. The queue uses three rules a shelter can audit: a burst of gifts from one device on one campaign within seconds, heavy device reuse on a single campaign, and a new visitor repeatedly hitting the suggested amounts. A flagged row is marked in the ledger and queued for a person; no rule ever blocks or voids a gift.</p>
     <p>We evaluated the rules on a synthetic generator built to be adversarial to them, because no public shelter donation logs exist: 20,000 events at a 6% bot share, with genuine donors producing viral bursts, families sharing one device, and bots that pace themselves to look human. The shipped combination flags 548 events, 2.7% of the total, catching <b>48% of the simulated bots with no organic false positives in that run</b>. A looser variant caught 58% but mislabelled one flag in four, so it was not shipped.</p>
     <p>That is evidence about our simulation, not about real fraud. The simulation is easier in places than reality, real precision is unmeasured, and a shelter should expect worse. That is exactly why the output is a review queue and not a filter on who may give.</p>
 
-    <h2>7. Data and limits</h2>
+    <h2>8. Data and limits</h2>
     <ul>
       <li>Training data: PetFinder.my's public Adoption Prediction starter dataset (14,652 labelled profiles). Nothing is scraped from the live PetFinder.my site or app.</li>
       <li>The demo listings are <b>synthetic profiles</b>: attribute combinations sampled from the starter data's distributions with generated names and descriptions, so no real adopter or rescuer is shown.</li>
@@ -106,7 +110,7 @@
       <li>The model predicts time to adoption. It does not predict suffering, and it must not be used to decide which animal receives care: it decides where promotion money goes, nothing else.</li>
     </ul>
 
-    <h2 id="photos">8. Photo credits</h2>
+    <h2 id="photos">9. Photo credits</h2>
     <p class="small">Listing photos are openly licensed images from Wikimedia Commons, cropped square. Full attribution, licence and source page for each photo:</p>
     <div id="credits" class="small"></div>
   </section>
