@@ -468,6 +468,7 @@ export function openFund(pet) {
       ${pet.care_plan.map(p => `<tr><td>${p.label}</td><td class="num">${RM(p.unit)}</td><td class="num">${p.qty}</td><td class="num">${RM(p.unit * p.qty)}</td></tr>`).join('')}
       <tr><td colspan="3"><b>Total plan</b></td><td class="num"><b>${RM(pet.care_plan.reduce((a, p) => a + p.unit * p.qty, 0))}</b></td></tr>
     </table>
+    <div id="payform">
     <div style="margin:18px 0 10px" class="row">
       <div>
         <label for="amt">Amount</label>
@@ -486,6 +487,7 @@ export function openFund(pet) {
       <button class="btn rust" id="pay">Pay in sandbox</button>
       <button class="btn ghost" data-close>Cancel</button>
     </div>
+    </div>
     <div id="done" style="display:none;margin-top:16px"></div>
   </div>`;
   sheet.classList.add('open');
@@ -495,12 +497,17 @@ export function openFund(pet) {
     const amount = Number(sheet.querySelector('#amt').value);
     const name = sheet.querySelector('#dn').value.trim() || 'Anonymous';
     const row = recordDonation({ pet, amount, name });
+    const form = sheet.querySelector('#payform');
+    if (form) form.style.display = 'none';
     sheet.querySelector('#done').style.display = 'block';
     sheet.querySelector('#done').innerHTML = `
       <div class="panel tint">
         <div class="tag-live">Settled in sandbox</div>
         <p style="margin:.6em 0 0"><b>${RM(row.amount)}</b> from ${row.donor} → ${RM(row.net)} to ${row.shelter} after ${RM(row.fee)} processing. Receipt <span class="mono">${row.id}</span>.</p>
-        <a class="link small" href="ledger.html">See the ledger</a>
+        <div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap">
+          <a class="link small" href="ledger.html">See the ledger</a>
+          <button class="btn ghost sm" data-close>Close</button>
+        </div>
       </div>`;
     document.dispatchEvent(new CustomEvent('pawpledge:donation', { detail: row }));
   });
