@@ -23,7 +23,7 @@ from a canvas render of the uploaded image.
 - `style.css` - design system
 - `model_meta.json`, `trees_a.json`, `trees_b.json` - the long-stay model plus TF-IDF assets
 - `photo_model.json` - the photo model (250 trees)
-- `pets.json` - 16 synthetic demo listings with openly licensed photos embedded
+- `pets.json` + `pets_cats.json` - 24 synthetic demo listings (16 dogs, 8 cats) with openly licensed photos embedded
 - `pawpledge-analysis.ipynb` - the analysis notebook (also published on Kaggle)
 
 ## Data
