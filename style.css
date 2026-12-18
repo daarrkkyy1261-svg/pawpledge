@@ -162,3 +162,13 @@ footer.site .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .tag-live{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;color:var(--ok);font-weight:650}
 .tag-live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(47,107,79,.15)}
+
+/* Mobile: keep tables inside the page. Cells wrap instead of forcing a horizontal scroll. */
+@media(max-width:760px){
+  table{table-layout:fixed;width:100%;font-size:.78rem}
+  th,td{word-break:break-word;overflow-wrap:anywhere;padding:6px 6px}
+  th.num,td.num{white-space:normal}
+  .panel,.card,.box,.drop{min-width:0;max-width:100%;grid-template-columns:1fr !important}
+  [style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  body{overflow-x:hidden}
+}
