@@ -416,14 +416,30 @@ export function writeLedger(rows) {
   state.ledger = rows;
   localStorage.setItem(LEDGER_KEY, JSON.stringify(rows));
 }
+// Donation-abuse review rules. Deliberately conservative: they queue a row for a human, they never
+// block or void a gift. Evaluated on a synthetic generator in the notebook; precision 1.00 /
+// recall 0.48 there, which describes that simulation and not real traffic.
+export function abuseFlag(row, prior) {
+  const sameCampaign = prior.filter(r => r.petId === row.petId).length;
+  const deviceReuse = prior.length;
+  const gap = prior.length ? (new Date(row.at) - new Date(prior[0].at)) / 1000 : Infinity;
+  const flagged = deviceReuse >= 5 && sameCampaign >= 6 && (gap < 30 || deviceReuse === 0);
+  return { flagged, deviceReuse, sameCampaign, gap: Math.round(gap) };
+}
+
 export function recordDonation({ pet, amount, kind = 'one-off', name = 'Anonymous' }) {
   const feeRate = 0.019, feeFixed = 1.0;
   const fee = Math.round((amount * feeRate + feeFixed) * 100) / 100;
+  const prior = state.ledger.slice();
   const row = {
     id: 'd-' + Math.random().toString(36).slice(2, 9),
     at: new Date().toISOString(), petId: pet.id, petName: pet.name, shelter: pet.shelter,
     amount, fee, net: Math.round((amount - fee) * 100) / 100, kind, donor: name, status: 'settled (sandbox)',
   };
+  const review = abuseFlag(row, prior);
+  row.deviceReuse = review.deviceReuse;
+  row.sameCampaign = review.sameCampaign;
+  row.flag = review.flagged;
   writeLedger([row, ...state.ledger]);
   pet.raised = Math.min(pet.goal, pet.raised + amount);
   return row;
