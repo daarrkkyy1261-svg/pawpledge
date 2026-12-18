@@ -246,9 +246,12 @@ export async function boot({ withPhoto = true } = {}) {
   const [bundle, photoModel, petsJson] = await Promise.all([
     Promise.all([
       fetch('model_meta.json').then(r => r.json()),
-      fetch('trees_a.json').then(r => r.json()),
-      fetch('trees_b.json').then(r => r.json()),
-    ]).then(([meta, a, b]) => ({ ...meta, model: { ...meta.model, trees: a.concat(b) } })),
+      fetch('trees_1.json').then(r => r.json()),
+      fetch('trees_2.json').then(r => r.json()),
+      fetch('trees_3.json').then(r => r.json()),
+      fetch('trees_4.json').then(r => r.json()),
+      fetch('trees_5.json').then(r => r.json()),
+    ]).then(([meta, a, b, c, d, e]) => ({ ...meta, model: { ...meta.model, trees: a.concat(b, c, d, e) } })),
     withPhoto ? fetch('photo_model.json').then(r => r.json()) : Promise.resolve(null),
     fetch('pets.json').then(r => r.json()),
   ]);
