@@ -64,11 +64,12 @@
 </section>
 
 <section class="wrap" style="padding:54px 0 10px">
+  <h2 class="sr-only">How it works</h2>
   <div class="grid g3" style="gap:22px">
     <div class="panel">
       <div class="kicker">01 · Predict</div>
       <h3>Which animals will still be waiting</h3>
-      <p class="small muted">A gradient-boosted model reads the profile and the description and returns a calibrated probability of not being adopted within 100 days. Validated on 14,652 historical profiles: ROC AUC 0.795 for the long-stay class, reliable within a couple of points per decile.</p>
+      <p class="small muted">A gradient-boosted model reads the profile and the description and returns a calibrated probability of not being adopted within 100 days. Validated on 14,652 historical profiles: ROC AUC 0.80 for the long-stay class, and the reliability curve stays within three points per decile.</p>
     </div>
     <div class="panel">
       <div class="kicker">02 · Price</div>
@@ -133,7 +134,7 @@ await scoreAll(() => {
     <img src="${top.photo}" alt="${top.name}" style="width:100%;aspect-ratio:5/4;object-fit:cover;display:block">
     <div style="padding:18px 20px 20px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
-        <div><div class="kicker">Top of the board right now</div><h3 style="margin:.25em 0 .1em">${top.name}, ${top.species.toLowerCase()}</h3></div>
+        <div><div class="kicker">Top of the board right now</div><h2 style="margin:.25em 0 .1em;font-size:1.15rem">${top.name}, ${top.species.toLowerCase()}</h2></div>
         <span class="chip dark">${Math.round(t.pLong*100)}% long-stay risk</span>
       </div>
       <p class="small muted" style="margin:.5em 0 .8em">${top.description}</p>
