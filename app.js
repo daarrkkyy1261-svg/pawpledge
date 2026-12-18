@@ -230,12 +230,11 @@ const RM = n => 'RM ' + (Math.round(n * 100) / 100).toLocaleString('en-MY', { mi
 // ---------- assets ----------
 export async function boot({ withPhoto = true } = {}) {
   const [bundle, photoModel, petsJson] = await Promise.all([
-    fetch('model_bundle.json.gz').then(async r => {
-      const buf = await r.arrayBuffer();
-      if (typeof DecompressionStream === 'undefined') return JSON.parse(new TextDecoder().decode(buf));
-      const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-      return new Response(stream).json();
-    }),
+    Promise.all([
+      fetch('model_meta.json').then(r => r.json()),
+      fetch('trees_a.json').then(r => r.json()),
+      fetch('trees_b.json').then(r => r.json()),
+    ]).then(([meta, a, b]) => ({ ...meta, model: { ...meta.model, trees: a.concat(b) } })),
     withPhoto ? fetch('photo_model.json').then(r => r.json()) : Promise.resolve(null),
     fetch('pets.json').then(r => r.json()),
   ]);
