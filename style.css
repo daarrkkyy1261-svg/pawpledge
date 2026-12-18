@@ -165,8 +165,9 @@ footer.site .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
 
 /* Mobile: keep tables inside the page. Cells wrap instead of forcing a horizontal scroll. */
 @media(max-width:760px){
-  table{table-layout:fixed;width:100%;font-size:.78rem}
-  th,td{word-break:break-word;overflow-wrap:anywhere;padding:6px 6px}
+  table{table-layout:fixed;width:100%;font-size:.76rem}
+  #modal table{table-layout:auto}
+  th,td{word-break:normal;overflow-wrap:break-word;padding:6px 6px}
   th.num,td.num{white-space:normal}
   .panel,.card,.box,.drop{min-width:0;max-width:100%;grid-template-columns:1fr !important}
   [style*="grid-template-columns"]{grid-template-columns:1fr !important}
