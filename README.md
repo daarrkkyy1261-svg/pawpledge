@@ -24,7 +24,7 @@ from a canvas render of the uploaded image.
 - `model_meta.json` and `trees_1.json` … `trees_5.json` - the long-stay model's trees and the TF-IDF assets
 - `photo_model.json` - the photo model (250 trees)
 - `pets.json` + `pets_cats.json` - 24 synthetic demo listings (16 dogs, 8 cats) with openly licensed photos embedded
-- `pawpledge-analysis.ipynb` - the analysis notebook that reproduces every number in the writeup
+- `pawpledge-analysis.ipynb` - the analysis notebook behind every number in the writeup; it runs on all 14,993 starter rows, so a few figures differ from the shipped model's in the third decimal
 
 ## Data
 
