@@ -167,7 +167,9 @@ footer.site .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
 /* Mobile: keep tables inside the page. Cells wrap instead of forcing a horizontal scroll. */
 @media(max-width:760px){
   table{font-size:.76rem}
+  .table-scroll{max-width:100%}
   .table-scroll table{min-width:560px;table-layout:auto}
+  .panel>*,.card>*,[style*="grid-template-columns"]>*{min-width:0;max-width:100%}
   #modal table{table-layout:auto;min-width:0}
   th,td{word-break:normal;overflow-wrap:break-word;padding:6px 6px}
   th.num,td.num{white-space:normal}
