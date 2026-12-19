@@ -185,7 +185,7 @@ function analyse() {
       tests.map(t => `<div class="tip"><div><b>${t.label}</b><div class="tiny muted">${t.why}</div></div>
         <div class="delta ${t.to > t.from ? 'up' : t.to < t.from ? 'down' : 'flat'}">${t.to > t.from ? '+' : ''}${t.to - t.from}</div></div>`).join('')}
     <div class="tip" style="border-top:1px solid var(--line);border-bottom:0;margin-top:6px">
-      <div><b>Export the improved photo</b><div class="tiny muted">Download the version the model scores highest and use it on the listing.</div></div>
+      <div><b>Export the best version</b><div class="tiny muted">Downloads whichever version the model scores highest, which is your original when no edit helped.</div></div>
       <button class="btn sm" id="dl">Download</button>
     </div>`;
   document.getElementById('dl').addEventListener('click', () => {
