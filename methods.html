@@ -40,12 +40,12 @@
   <section>
     <h2>1. The long-stay model</h2>
     <p>Input: the profile a shelter fills in (species, breed, sex, colour, maturity, fur, vaccination, deworming, sterilisation, health, quantity, fee, state, video and photo counts, age band, whether the animal has a name) plus the free-text description, turned into 3,000 TF-IDF 1-2 gram features. Output: the probability the animal is <b>not adopted within 100 days</b>.</p>
-    <table>
+    <div class="table-scroll"><table>
       <tr><th>Model</th><th class="num">Log loss</th><th class="num">QWK</th><th class="num">Accuracy</th><th class="num">ROC AUC (long stay)</th></tr>
       <tr><td>Majority-class baseline</td><td class="num">1.4645</td><td class="num">0.000</td><td class="num">0.273</td><td class="num">0.500</td></tr>
       <tr><td>Profile features only</td><td class="num">1.4142</td><td class="num">0.363</td><td class="num">0.412</td><td class="num">0.778</td></tr>
       <tr><td>Profile + description text</td><td class="num">1.4313</td><td class="num">0.382</td><td class="num">0.429</td><td class="num">0.795</td></tr>
-    </table>
+    </table></div>
     <p class="small muted">5-fold stratified cross-validation on 14,652 labelled profiles from PetFinder.my's public Adoption Prediction dataset. QWK is the quadratic-weighted kappa used by the original competition.</p>
     <p>The description improves ranking (AUC 0.778 to 0.795) while slightly worsening multiclass log loss. We report both rather than picking the flattering one.</p>
     <p>Reading adoption speed as ordered rather than as five separate buckets scores better on the competition's own metric. On matched rows and folds, a regressor on the ordinal target with its four cut points fitted inside each training fold reaches QWK <b>0.414</b> against 0.367 for the five-bucket model, at a lower accuracy (0.377 against 0.421). The cut points never see the fold they score, so the gain is not threshold tuning on the test rows.</p>
@@ -54,13 +54,13 @@
 
     <h2>2. The photo model</h2>
     <p>Sixteen interpretable properties of the image (mean and spread of brightness, clipped highlights and shadows, sharpness as the variance of the Laplacian after a Gaussian smooth, edge density, colourfulness, subject coverage as the share of pixels far from the border colour, histogram entropy, centre-versus-ring contrast, saturation). Trained on the same listings, so the target is whether the animal was still waiting at a hundred days.</p>
-    <table>
+    <div class="table-scroll"><table>
       <tr><th>Feature set</th><th class="num">ROC AUC</th><th class="num">Brier</th></tr>
       <tr><td>Interpretable photo features (16)</td><td class="num">0.569</td><td class="num">0.197</td></tr>
       <tr><td>Pretrained CNN embedding (576-d)</td><td class="num">0.652</td><td class="num">0.187</td></tr>
       <tr><td>Profile + text (reference)</td><td class="num">0.787</td><td class="num">0.157</td></tr>
       <tr><td>Profile + text + CNN embedding</td><td class="num">0.777</td><td class="num">0.160</td></tr>
-    </table>
+    </table></div>
     <p>The photo carries signal but much less than the profile, and adding the embedding to the profile model <b>made it worse</b> (0.787 to 0.777). That is why the photo model is a separate tool for comparing edits to the same photo, and why it is not used to rank animals against each other.</p>
     <p>We audited the advice rather than asserting it: 400 listing photos, each edit rendered and re-scored. Brightening dark photos improved the score for 62.5% of the 56 it applied to (mean +0.023), lifting flat colour improved 66% of all 400, and centre-crop zoom helped only 44% of the 27 it applied to, so the coach no longer recommends cropping.</p>
 
@@ -70,22 +70,22 @@
 
     <h2 id="cost">4. What it costs to run</h2>
     <p>Every model runs in the visitor's browser. There is no inference server, no API key, and no per-request cost: the site is static files, so hosting cost is bandwidth, and inference cost is zero at any traffic level.</p>
-    <table>
+    <div class="table-scroll"><table>
       <tr><th>Item</th><th class="num">Per 1,000 first-time visitors</th><th>Notes</th></tr>
       <tr><td>Model + page assets</td><td class="num">≈ 1.15 MB</td><td>0.40 MB of trees, 0.19 MB photo model, 0.32 MB of demo listings, 0.15 MB of encoder metadata, and about 90 KB of HTML, CSS and JS; repeat visits are cache hits at a few KB</td></tr>
       <tr><td>Hosting (static, free tier)</td><td class="num">RM 0.00</td><td>1.15 GB per 1,000 first-time visits against a 100 GB/month free allowance: about 87,000 new visitors a month before anything is charged</td></tr>
       <tr><td>Inference</td><td class="num">RM 0.00</td><td>Runs on the visitor's device: about 40 ms to score a profile, about 150 ms to score a photo</td></tr>
       <tr><td>Domain</td><td class="num">RM 1.00</td><td>RM 12 a year, so it is RM 1.00 per 1,000 visits at 1,000 visits a month and RM 0.10 at 10,000. Only if a custom domain is pointed at it; on the free host subdomain it is RM 0.00</td></tr>
       <tr><td><b>Total at 1,000 visits/month</b></td><td class="num"><b>RM 1.00</b></td><td>RM 0.10 at 10,000 visits a month, RM 0.01 at 100,000</td></tr>
-    </table>
+    </table></div>
     <p>Against funds raised, modelled rather than claimed: there are no public donation logs for animal shelters, so the donation rate and average gift below are scenario inputs, not predictions. Everything else is arithmetic on the cost side above plus a processor fee of 1.9% + RM 1.00 per donation.</p>
-    <table>
+    <div class="table-scroll"><table>
       <tr><th>Visits/month</th><th class="num">Donation rate</th><th class="num">Avg gift</th><th class="num">Raised</th><th class="num">Platform cost</th><th class="num">Processor</th><th class="num">Cost as % of raised</th></tr>
       <tr><td>1,000</td><td class="num">1%</td><td class="num">RM 45</td><td class="num">RM 450</td><td class="num">RM 1.00</td><td class="num">RM 19</td><td class="num">4.3%</td></tr>
       <tr><td>1,000</td><td class="num">2%</td><td class="num">RM 45</td><td class="num">RM 900</td><td class="num">RM 1.00</td><td class="num">RM 37</td><td class="num">4.2%</td></tr>
       <tr><td>10,000</td><td class="num">2%</td><td class="num">RM 45</td><td class="num">RM 9,000</td><td class="num">RM 1.00</td><td class="num">RM 371</td><td class="num">4.1%</td></tr>
       <tr><td>10,000</td><td class="num">4%</td><td class="num">RM 45</td><td class="num">RM 18,000</td><td class="num">RM 1.00</td><td class="num">RM 742</td><td class="num">4.1%</td></tr>
-    </table>
+    </table></div>
     <p>The platform cost is the domain, amortised per 1,000 visits; hosting stays inside the free allowance because 50,000 visits a month is 58 GB against a 100 GB allowance, and inference is zero at any volume. Across the full grid of 1,000 to 50,000 visits, 0.5% to 4% donation rates and RM 20 to RM 60 gifts, platform plus processing runs between 3.6% and 7.9% of funds raised. The processor dominates: even at the smallest grid point it is nearly seven times the platform cost, which is why the ledger shows the fee on every row instead of burying it.</p>
 
     <h2>5. Who pays, and what is simulated</h2>
@@ -148,9 +148,9 @@ const [a, b] = await Promise.all([
 ]);
 const credits = (a.photo_credits || []).concat((b.pets || []).map(p => p.photo_credit).filter(Boolean));
 const esc = (v) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-document.getElementById('credits').innerHTML = '<table><tr><th>Photo</th><th>Licence</th><th>Author</th><th>Source</th></tr>' +
+document.getElementById('credits').innerHTML = '<div class="table-scroll"><table><tr><th>Photo</th><th>Licence</th><th>Author</th><th>Source</th></tr>' +
   credits.map(c => `<tr><td class="tiny">${esc(c.title).replace('File:', '')}</td><td class="tiny">${esc(c.license)}</td>
-    <td class="tiny">${esc(c.artist) || '—'}</td><td class="tiny"><a class="link" href="${esc(c.page)}" rel="noopener">Commons</a></td></tr>`).join('') + '</table>';
+    <td class="tiny">${esc(c.artist) || '—'}</td><td class="tiny"><a class="link" href="${esc(c.page)}" rel="noopener">Commons</a></td></tr>`).join('') + '</table></div>';
 </script>
 </body>
 </html>

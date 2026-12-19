@@ -156,11 +156,11 @@ function render() {
     <div class="score"><span class="v num">${Math.round(pLong * 100)}%</span><span class="muted small">chance still waiting at 100 days</span></div>
     <div style="margin-bottom:12px"><span class="chip ${band.c}">${band.t}</span>
       ${appeal === null ? '' : `<span class="chip">Photo signal ${appeal}/100</span>`}</div>
-    <table>
+    <div class="table-scroll"><table>
       <tr><th>Care unit</th><th class="num">Unit</th><th class="num">Qty</th><th class="num">Cost</th></tr>
       ${care.map(c => `<tr><td>${c.label}</td><td class="num">${RM(c.unit)}</td><td class="num">${c.qty}</td><td class="num">${RM(c.unit * c.qty)}</td></tr>`).join('')}
       <tr><td colspan="3"><b>Campaign goal</b></td><td class="num"><b>${RM(goal)}</b></td></tr>
-    </table>
+    </table></div>
     <p class="tiny muted" style="margin:.8em 0 0">Scored locally by the same model that ranks the public board. Health, age band, species, breed, state and description all move the number: change the description and watch it move.</p>`;
 
   el('campaign').innerHTML = `
